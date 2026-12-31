@@ -47,6 +47,7 @@ public partial class MainWindow
                 throw;
             }
             Status.Text=morty?"Домашний экран MortyTV включён.":"Домашний экран Google восстановлен.";
+            if(morty)await EnsureVpn(serial);
         }
         catch(Exception ex){Status.Text=ex.Message;}
         finally{IsEnabled=true;}

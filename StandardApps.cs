@@ -15,7 +15,9 @@ public partial class MainWindow
             "5492FE5FBA4941220B4AA1D0F17CE9F0782872342F92F569D2461AC019233237"),
         new("Кинопоиск","ru.kinopoisk.tv"),
         new("VLC","org.videolan.vlc","x86_64","https://get.videolan.org/vlc-android/3.7.1/VLC-Android-3.7.1-x86_64.apk",
-            "4646633EDE40C4784C5584087CFFC5C60CC45B16966AE0B36CEDD784D7C4A11E")
+            "4646633EDE40C4784C5584087CFFC5C60CC45B16966AE0B36CEDD784D7C4A11E"),
+        new("StealthSurf VPN","net.stealthsurf.android","x86_64","https://cdn.stealthsurf.io/app/android/latest/StealthSurf-android-x86_64.apk",
+            "93E023382CF85980814F374A0F519B6F5CF96E23F416ADAD4AEBDE428AB1CB4F")
     ];
     static readonly HttpClient http = new(){MaxResponseContentBufferSize=100_000_000};
     static Task<string> Shell(string serial,params string[] args) =>
@@ -35,7 +37,8 @@ public partial class MainWindow
 
     static async Task Download(string serial,TvApp app)
     {
-        var bytes=await http.GetByteArrayAsync(app.Url!);
+        var local=Path.Combine(AppContext.BaseDirectory,"launcher","StealthSurf.apk");
+        var bytes=app==apps[4] && File.Exists(local)?await File.ReadAllBytesAsync(local):await http.GetByteArrayAsync(app.Url!);
         if(Convert.ToHexString(SHA256.HashData(bytes))!=app.Hash)
             throw new Exception("APK изменился. Установка отменена.");
         var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".apk");
@@ -66,7 +69,7 @@ public partial class MainWindow
             var packages=(await Shell(serial,"pm","list","packages")).Split('\n',StringSplitOptions.TrimEntries).ToHashSet();
             var abis=(await Shell(serial,"getprop","ro.product.cpu.abilist")).Split(',');
             var notes=new List<string>();
-            TvApp[] queue=selected is null ? [apps[3],apps[1],apps[0]] : [selected];
+            TvApp[] queue=selected is null ? [apps[4],apps[3],apps[1],apps[0]] : [selected];
             foreach(var app in queue)
             {
                 bool installed=packages.Contains("package:"+app.Package);

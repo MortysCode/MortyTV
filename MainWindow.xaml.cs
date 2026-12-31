@@ -25,10 +25,17 @@ public partial class MainWindow : Window
         timer.Tick += (_,_) => HideSplash();
     }
 
-    void Start(object sender, RoutedEventArgs e)
+    async void Start(object sender, RoutedEventArgs e)
     {
         ShowSplash();
-        Refresh(sender,e);
+        StartController();
+        await RefreshDevices();
+        if(Environment.GetCommandLineArgs().Contains("--tv") && Devices.Items.Contains("MortyTV"))
+        {
+            Devices.SelectedItem="MortyTV";
+            HideSplash();
+            RunTV(sender,e);
+        }
     }
     void Replay(object sender, MouseButtonEventArgs e) => ShowSplash();
     void Skip(object sender, MouseButtonEventArgs e) => HideSplash();
@@ -70,7 +77,8 @@ public partial class MainWindow : Window
         return result;
     }
 
-    async void Refresh(object sender,RoutedEventArgs e)
+    async void Refresh(object sender,RoutedEventArgs e) => await RefreshDevices();
+    async Task RefreshDevices()
     {
         Launch.Content="Как настроить ТВ";
         Devices.ItemsSource=null;
@@ -101,7 +109,6 @@ public partial class MainWindow : Window
             Status.Text="Проверяем "+avd+"…";
             if(await Ready(avd))
             {
-                Status.Text="ТВ уже работает. Переключитесь на окно Android Emulator через Alt + Tab.";
                 return;
             }
             var info=Command(emulator,"-avd",avd,"-no-metrics");
@@ -119,7 +126,6 @@ public partial class MainWindow : Window
                 await Task.Delay(1000);
                 if(await Ready(avd))
                 {
-                    Status.Text="ТВ готово. Перейдите в окно Android Emulator. Управление — стрелки и Enter.";
                     return;
                 }
                 if(process.HasExited && process.ExitCode!=0)
@@ -135,11 +141,12 @@ public partial class MainWindow : Window
         }
     }
 
-    static async Task<bool> Ready(string avd)
+    async Task<bool> Ready(string avd)
     {
         try
         {
             var serial=await FindDevice(avd);
+            if(booting)HideSplash();
             var title=$"Android Emulator - {avd}:{serial["emulator-".Length..]}";
             var window=FindWindow(null,title);
             if(window!=IntPtr.Zero)
@@ -147,6 +154,14 @@ public partial class MainWindow : Window
                 if(IsIconic(window)) ShowWindow(window,9);
                 SetForegroundWindow(window);
             }
+            Status.Text="ТВ готово. Управление — стрелки и Enter или геймпад.";
+            var home=await Shell(serial,"cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.HOME");
+            if(home.EndsWith(MortyHome))
+            {
+                await Shell(serial,"am","start","-n",MortyHome,"--ez","intro","true");
+                await EnsureVpn(serial);
+            }
+            else if(avd=="MortyTV")await EnsureVpn(serial);
             return true;
         }
         catch(InvalidOperationException){ return false; }

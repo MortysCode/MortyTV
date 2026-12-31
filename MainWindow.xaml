@@ -34,7 +34,8 @@
     <Button Margin="3" Padding="4,10" Click="UseGoogle">Вернуть экран Google</Button>
    </UniformGrid>
    <Button Click="Setup" Padding="8,11">Настроить стандартные приложения</Button>
-   <TextBlock Margin="0,8,0,10" Foreground="#A5B6CE" TextWrapping="Wrap" FontSize="14">Установим совместимые VLC и VK Видео, затем откроем Google Play для YouTube. Кинопоиск доступен по кнопке выше.</TextBlock>
+   <TextBlock Margin="0,8,0,10" Foreground="#A5B6CE" TextWrapping="Wrap" FontSize="14">VLC, VK Видео и StealthSurf VPN для совместимых устройств. YouTube — через Google Play.</TextBlock>
+   <CheckBox Name="PadEnabled" IsChecked="True" Foreground="#75FFD2" FontSize="16" Margin="0,0,0,8" Content="Геймпад • поиск контроллера"/>
    <TextBlock Name="Status" Foreground="#B4C7DD" FontSize="17" TextWrapping="Wrap" MaxHeight="110"/>
   </StackPanel></ScrollViewer>
   <Grid Name="Splash" Background="#090C18" MouseDown="Skip">
