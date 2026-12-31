@@ -1,5 +1,6 @@
 ﻿using Microsoft.Win32;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -69,7 +70,7 @@ public partial class MainWindow : Window
 
     async void Refresh(object sender,RoutedEventArgs e)
     {
-        Launch.IsEnabled=false;
+        Launch.Content="Как настроить ТВ";
         Devices.ItemsSource=null;
         Status.Text="В Android Studio установите Android Emulator и Platform-Tools. Создайте Android TV в Device Manager и нажмите «Обновить».";
         if(!File.Exists(emulator)) return;
@@ -79,22 +80,71 @@ public partial class MainWindow : Window
             if(names.Length==0) return;
             Devices.ItemsSource=names;
             Devices.SelectedIndex=Array.FindIndex(names,n=>n.Contains("TV",StringComparison.OrdinalIgnoreCase)) is int i && i>=0 ? i : 0;
-            Launch.IsEnabled=true;
+            Launch.Content="Запустить ТВ";
             Status.Text="Выберите Android TV. После загрузки перетащите APK сюда. Для переноса окна на телевизор нажмите Win + Shift + →.";
         }
         catch(Exception ex){Status.Text=ex.Message;}
     }
 
-    void RunTV(object sender,RoutedEventArgs e)
+    async void RunTV(object sender,RoutedEventArgs e)
     {
-        if(Devices.SelectedItem is not string avd) return;
+        if(Devices.SelectedItem is not string avd || !File.Exists(adb))
+        {
+            MessageBox.Show(this,"Установите Android Emulator и Platform-Tools в SDK Manager. Создайте Android TV в Device Manager и нажмите «Обновить».","Настройка MortyTV");
+            return;
+        }
+        Launch.IsEnabled=Devices.IsEnabled=false;
         try
         {
-            Process.Start(Command(emulator,"-avd",avd))?.Dispose();
-            Status.Text="Запуск "+avd+" в отдельном окне. Дождитесь главного экрана Android.";
+            Status.Text="Проверяем "+avd+"…";
+            if(await Ready(avd))
+            {
+                Status.Text="ТВ уже работает. Переключитесь на окно Android Emulator через Alt + Tab.";
+                return;
+            }
+            var info=Command(emulator,"-avd",avd,"-no-metrics");
+            info.Environment["ANDROID_HOME"]=sdk;
+            using var process=Process.Start(info)!;
+            for(int i=0;i<120;i++)
+            {
+                Status.Text=$"Загрузка {avd} в отдельном окне… {i} с";
+                await Task.Delay(1000);
+                if(await Ready(avd))
+                {
+                    Status.Text="ТВ готово. Перейдите в окно Android Emulator. Управление — стрелки и Enter.";
+                    return;
+                }
+                if(process.HasExited && process.ExitCode!=0)
+                    throw new Exception($"Эмулятор завершился с кодом {process.ExitCode}. Проверьте образ и виртуализацию.");
+            }
+            Status.Text="За две минуты ТВ не подключилось. Проверьте окно эмулятора и сообщения об ошибках.";
         }
         catch(Exception ex){Status.Text=ex.Message;}
+        finally{Launch.IsEnabled=Devices.IsEnabled=true;}
     }
+
+    static async Task<bool> Ready(string avd)
+    {
+        try
+        {
+            var serial=await FindDevice(avd);
+            var title=$"Android Emulator - {avd}:{serial["emulator-".Length..]}";
+            var window=FindWindow(null,title);
+            if(window!=IntPtr.Zero)
+            {
+                if(IsIconic(window)) ShowWindow(window,9);
+                SetForegroundWindow(window);
+            }
+            return true;
+        }
+        catch(InvalidOperationException){ return false; }
+    }
+
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    static extern IntPtr FindWindow(string? className,string title);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window,int command);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
 
     void Pick(object sender,RoutedEventArgs e)
     {

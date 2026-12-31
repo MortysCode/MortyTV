@@ -30,7 +30,7 @@ public partial class MainWindow
             if((await Execute(adb,"-s",serial,"emu","avd","name")).Split('\n')[0].Trim()==avd
                 && await Shell(serial,"getprop","sys.boot_completed")=="1") return serial;
         }
-        throw new Exception("Запустите "+avd+" и дождитесь загрузки Android.");
+        throw new InvalidOperationException("Запустите "+avd+" и дождитесь загрузки Android.");
     }
 
     static async Task Download(string serial,TvApp app)
