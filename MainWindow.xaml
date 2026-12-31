@@ -1,0 +1,41 @@
+﻿<Window x:Class="MortyTV.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MortyTV" Width="980" Height="600" MinWidth="640" MinHeight="460" Background="#090C18" Foreground="White" FontFamily="Segoe UI" WindowStartupLocation="CenterScreen" Loaded="Start" AllowDrop="True" Drop="InstallDrop">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#252C44"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="FontSize" Value="18"/><Setter Property="Padding" Value="24,15"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".8"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.Background><RadialGradientBrush Center=".76,.42" GradientOrigin=".76,.42" RadiusX=".65" RadiusY=".8"><GradientStop Color="#143A43"/><GradientStop Color="#090C18" Offset="1"/></RadialGradientBrush></Grid.Background>
+  <StackPanel Width="530" VerticalAlignment="Center">
+   <TextBlock FontSize="26" FontWeight="Bold" Cursor="Hand" MouseDown="Replay">Morty<Run Foreground="#75FFD2">TV</Run></TextBlock>
+   <TextBlock FontSize="42" FontWeight="SemiBold" Margin="0,28,0,20">Твоя приставка</TextBlock>
+   <ComboBox Name="Devices" FontSize="18" Padding="10"/>
+   <WrapPanel Margin="0,18,0,18">
+    <Button Name="Launch" Click="RunTV" Background="#75FFD2" Foreground="#091D25">Запустить ТВ</Button>
+    <Button Margin="10,0" Click="Pick">Установить APK</Button>
+    <Button Click="Refresh">Обновить</Button>
+   </WrapPanel>
+   <TextBlock Name="Status" Foreground="#B4C7DD" FontSize="17" TextWrapping="Wrap" MaxHeight="110"/>
+  </StackPanel>
+  <Grid Name="Splash" Background="#090C18" MouseDown="Skip">
+   <Viewbox Margin="25"><Canvas Width="620" Height="480">
+    <Ellipse Width="340" Height="340" Canvas.Left="140" Canvas.Top="20" Stroke="#70FFD0" StrokeThickness="5" StrokeDashArray="34 3 6 2" RenderTransformOrigin=".5,.5">
+     <Ellipse.RenderTransform><RotateTransform x:Name="Spin"/></Ellipse.RenderTransform>
+     <Ellipse.Effect><DropShadowEffect Color="#57FFC3" BlurRadius="24" ShadowDepth="0"/></Ellipse.Effect>
+    </Ellipse>
+    <Grid Width="300" Height="300" Canvas.Left="160" Canvas.Top="40" Background="#DAFFF1">
+     <Grid.Clip><EllipseGeometry Center="150,150" RadiusX="150" RadiusY="150"/></Grid.Clip>
+     <Image Source="morty.png" Width="300" VerticalAlignment="Top" Stretch="UniformToFill" Height="685" Margin="0,0,0,-450" RenderTransformOrigin=".5,.26">
+      <Image.RenderTransform><TransformGroup><RotateTransform x:Name="Tilt"/><TranslateTransform x:Name="Bounce"/></TransformGroup></Image.RenderTransform>
+     </Image>
+    </Grid>
+    <TextBlock Width="620" TextAlignment="Center" Canvas.Top="375" FontWeight="Bold" FontSize="62">Morty<Run Foreground="#75FFD2">TV</Run></TextBlock>
+   </Canvas></Viewbox>
+  </Grid>
+ </Grid>
+</Window>
