@@ -11,17 +11,25 @@
  </Window.Resources>
  <Grid>
   <Grid.Background><RadialGradientBrush Center=".76,.42" GradientOrigin=".76,.42" RadiusX=".65" RadiusY=".8"><GradientStop Color="#143A43"/><GradientStop Color="#090C18" Offset="1"/></RadialGradientBrush></Grid.Background>
-  <StackPanel Width="530" VerticalAlignment="Center">
+  <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,18" Width="560" VerticalAlignment="Center">
    <TextBlock FontSize="26" FontWeight="Bold" Cursor="Hand" MouseDown="Replay">Morty<Run Foreground="#75FFD2">TV</Run></TextBlock>
-   <TextBlock FontSize="42" FontWeight="SemiBold" Margin="0,28,0,20">Твоя приставка</TextBlock>
+   <TextBlock FontSize="32" FontWeight="SemiBold" Margin="0,12,0,14">Твоя приставка</TextBlock>
    <ComboBox Name="Devices" FontSize="18" Padding="10"/>
    <WrapPanel Margin="0,18,0,18">
     <Button Name="Launch" Click="RunTV" Background="#75FFD2" Foreground="#091D25">Запустить ТВ</Button>
     <Button Margin="10,0" Click="Pick">Установить APK</Button>
     <Button Click="Refresh">Обновить</Button>
    </WrapPanel>
+   <UniformGrid Columns="4" Margin="-3,0,-3,10">
+    <Button Margin="3" Padding="0,16" Background="#BC223B" Tag="0" Click="OpenApp">YouTube</Button>
+    <Button Margin="3" Padding="0,16" Background="#1764CA" Tag="1" Click="OpenApp">VK Видео</Button>
+    <Button Margin="3" Padding="0,16" Background="#683FA5" Tag="2" Click="OpenApp">Кинопоиск</Button>
+    <Button Margin="3" Padding="0,16" Background="#A04A16" Tag="3" Click="OpenApp">VLC</Button>
+   </UniformGrid>
+   <Button Click="Setup" Padding="8,11">Настроить стандартные приложения</Button>
+   <TextBlock Margin="0,8,0,10" Foreground="#A5B6CE" TextWrapping="Wrap" FontSize="14">Установим совместимые VLC и VK Видео, затем откроем Google Play для YouTube. Кинопоиск доступен по кнопке выше.</TextBlock>
    <TextBlock Name="Status" Foreground="#B4C7DD" FontSize="17" TextWrapping="Wrap" MaxHeight="110"/>
-  </StackPanel>
+  </StackPanel></ScrollViewer>
   <Grid Name="Splash" Background="#090C18" MouseDown="Skip">
    <Viewbox Margin="25"><Canvas Width="620" Height="480">
     <Ellipse Width="340" Height="340" Canvas.Left="140" Canvas.Top="20" Stroke="#70FFD0" StrokeThickness="5" StrokeDashArray="34 3 6 2" RenderTransformOrigin=".5,.5">

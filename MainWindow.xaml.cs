@@ -117,18 +117,12 @@ public partial class MainWindow : Window
         try
         {
             Status.Text="Поиск "+avd+"…";
-            foreach(var line in (await Execute(adb,"devices")).Split('\n'))
-            {
-                if(!line.StartsWith("emulator-") || !line.Trim().EndsWith("\tdevice")) continue;
-                var serial=line.Split('\t')[0];
-                if((await Execute(adb,"-s",serial,"emu","avd","name")).Split('\n')[0].Trim()!=avd) continue;
-                Status.Text="Установка "+Path.GetFileName(path);
-                Status.Text=await Execute(adb,"-s",serial,"install","-r",path);
-                return;
-            }
-            Status.Text="Запустите "+avd+" и дождитесь загрузки Android.";
+            var serial=await FindDevice(avd);
+            Status.Text="Установка "+Path.GetFileName(path);
+            Status.Text=await Execute(adb,"-s",serial,"install","-r",path);
         }
         catch(Exception ex){Status.Text=ex.Message;}
         finally{IsEnabled=true;}
     }
 }
+
