@@ -46,8 +46,10 @@ public partial class MainWindow : Window
     void HideSplash()
     {
         timer.Stop();
+        if(booting) Topmost=false;
         Splash.Visibility=Visibility.Collapsed;
     }
+    bool booting;
 
     static ProcessStartInfo Command(string exe, params string[] args)
     {
@@ -104,10 +106,16 @@ public partial class MainWindow : Window
             }
             var info=Command(emulator,"-avd",avd,"-no-metrics");
             info.Environment["ANDROID_HOME"]=sdk;
+            booting=true;
+            ShowSplash();
+            timer.Stop();
+            Topmost=true;
+            Spin.BeginAnimation(RotateTransform.AngleProperty,new DoubleAnimation(0,360,TimeSpan.FromSeconds(4)){RepeatBehavior=RepeatBehavior.Forever});
             using var process=Process.Start(info)!;
             for(int i=0;i<120;i++)
             {
                 Status.Text=$"Загрузка {avd} в отдельном окне… {i} с";
+                BootLabel.Text=$"Загрузка Android TV • {i} с";
                 await Task.Delay(1000);
                 if(await Ready(avd))
                 {
@@ -120,7 +128,11 @@ public partial class MainWindow : Window
             Status.Text="За две минуты ТВ не подключилось. Проверьте окно эмулятора и сообщения об ошибках.";
         }
         catch(Exception ex){Status.Text=ex.Message;}
-        finally{Launch.IsEnabled=Devices.IsEnabled=true;}
+        finally
+        {
+            if(booting){HideSplash(); booting=false; BootLabel.Text="";}
+            Launch.IsEnabled=Devices.IsEnabled=true;
+        }
     }
 
     static async Task<bool> Ready(string avd)

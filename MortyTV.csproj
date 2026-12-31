@@ -8,5 +8,9 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-  <ItemGroup><Resource Include="morty.png" /></ItemGroup></Project>
+  <ItemGroup>
+    <Resource Include="morty.png" />
+    <Content Include="launcher/MortyTV-Launcher.apk" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
 

@@ -29,6 +29,10 @@
     <Button Margin="3" Padding="0,16" Background="#683FA5" Tag="2" Click="OpenApp">Кинопоиск</Button>
     <Button Margin="3" Padding="0,16" Background="#A04A16" Tag="3" Click="OpenApp">VLC</Button>
    </UniformGrid>
+   <UniformGrid Columns="2" Margin="-3,0,-3,8">
+    <Button Margin="3" Padding="4,10" Click="UseMorty">Включить MortyTV</Button>
+    <Button Margin="3" Padding="4,10" Click="UseGoogle">Вернуть экран Google</Button>
+   </UniformGrid>
    <Button Click="Setup" Padding="8,11">Настроить стандартные приложения</Button>
    <TextBlock Margin="0,8,0,10" Foreground="#A5B6CE" TextWrapping="Wrap" FontSize="14">Установим совместимые VLC и VK Видео, затем откроем Google Play для YouTube. Кинопоиск доступен по кнопке выше.</TextBlock>
    <TextBlock Name="Status" Foreground="#B4C7DD" FontSize="17" TextWrapping="Wrap" MaxHeight="110"/>
@@ -47,6 +51,7 @@
     </Grid>
     <TextBlock Width="620" TextAlignment="Center" Canvas.Top="375" FontWeight="Bold" FontSize="62">Morty<Run Foreground="#75FFD2">TV</Run></TextBlock>
    </Canvas></Viewbox>
+   <TextBlock Name="BootLabel" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,12" Foreground="#75FFD2"/>
   </Grid>
  </Grid>
 </Window>
