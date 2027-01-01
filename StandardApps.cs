@@ -19,7 +19,7 @@ public partial class MainWindow
         new("StealthSurf VPN","net.stealthsurf.android","x86_64","https://cdn.stealthsurf.io/app/android/latest/StealthSurf-android-x86_64.apk",
             "93E023382CF85980814F374A0F519B6F5CF96E23F416ADAD4AEBDE428AB1CB4F")
     ];
-    static readonly HttpClient http = new(){MaxResponseContentBufferSize=100_000_000};
+    static readonly HttpClient http = new(){MaxResponseContentBufferSize=100_000_000,Timeout=TimeSpan.FromMinutes(20)};
     static Task<string> Shell(string serial,params string[] args) =>
         Execute(adb,["-s",serial,"shell",..args]);
 

@@ -13,11 +13,11 @@ namespace MortyTV;
 public partial class MainWindow : Window
 {
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2.6) };
-    static readonly string sdk = Environment.GetEnvironmentVariable("ANDROID_HOME")
+    static string sdk = AndroidRuntime.Configured?AndroidRuntime.Root:Environment.GetEnvironmentVariable("ANDROID_HOME")
         ?? Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Android","Sdk");
-    static readonly string emulator = Path.Combine(sdk,"emulator","emulator.exe");
-    static readonly string adb = Path.Combine(sdk,"platform-tools","adb.exe");
+    static string emulator => Path.Combine(sdk,"emulator","emulator.exe");
+    static string adb => Path.Combine(sdk,"platform-tools","adb.exe");
 
     public MainWindow()
     {
@@ -31,6 +31,11 @@ public partial class MainWindow : Window
         if(prefs.Intro) ShowSplash(); else HideSplash();
         StartController();
         await RefreshDevices();
+        if(Devices.Items.Count==0 || !File.Exists(adb))
+        {
+            ShowInstaller();
+            return;
+        }
         if(Environment.GetCommandLineArgs().Contains("--tv") && Devices.Items.Contains("MortyTV"))
         {
             Devices.SelectedItem="MortyTV";
@@ -62,6 +67,12 @@ public partial class MainWindow : Window
     static ProcessStartInfo Command(string exe, params string[] args)
     {
         var info = new ProcessStartInfo(exe){UseShellExecute=false,CreateNoWindow=true};
+        if(exe==emulator && sdk==AndroidRuntime.Root)
+        {
+            info.Environment["ANDROID_HOME"]=sdk;
+            info.Environment["ANDROID_SDK_ROOT"]=sdk;
+            info.Environment["ANDROID_AVD_HOME"]=AndroidRuntime.Avds;
+        }
         foreach(var arg in args) info.ArgumentList.Add(arg);
         return info;
     }
@@ -81,9 +92,9 @@ public partial class MainWindow : Window
     async void Refresh(object sender,RoutedEventArgs e) => await RefreshDevices();
     async Task RefreshDevices()
     {
-        Launch.Content="Как настроить ТВ";
+        Launch.Content="Настроить ТВ";
         Devices.ItemsSource=null;
-        Status.Text="В Android Studio установите Android Emulator и Platform-Tools. Создайте Android TV в Device Manager и нажмите «Обновить».";
+        Status.Text="Нажмите «Настроить ТВ» для первой установки.";
         if(!File.Exists(emulator)) return;
         try
         {
@@ -102,7 +113,7 @@ public partial class MainWindow : Window
     {
         if(Devices.SelectedItem is not string avd || !File.Exists(adb))
         {
-            MessageBox.Show(this,"Установите Android Emulator и Platform-Tools в SDK Manager. Создайте Android TV в Device Manager и нажмите «Обновить».","Настройка MortyTV");
+            ShowInstaller();
             return;
         }
         Launch.IsEnabled=Devices.IsEnabled=false;
@@ -113,6 +124,7 @@ public partial class MainWindow : Window
             {
                 return;
             }
+            if(sdk==AndroidRuntime.Root&&!await AccelerationReady())return;
             var info=Command(emulator,"-avd",avd,"-no-metrics");
             info.Environment["ANDROID_HOME"]=sdk;
             booting=true;
@@ -121,7 +133,7 @@ public partial class MainWindow : Window
             Topmost=true;
             Spin.BeginAnimation(RotateTransform.AngleProperty,new DoubleAnimation(0,360,TimeSpan.FromSeconds(4)){RepeatBehavior=RepeatBehavior.Forever});
             using var process=Process.Start(info)!;
-            for(int i=0;i<120;i++)
+            for(int i=0;i<240;i++)
             {
                 Status.Text=$"Загрузка {avd} в отдельном окне… {i} с";
                 BootLabel.Text=$"Загрузка Android TV • {i} с";
@@ -133,7 +145,7 @@ public partial class MainWindow : Window
                 if(process.HasExited && process.ExitCode!=0)
                     throw new Exception($"Эмулятор завершился с кодом {process.ExitCode}. Проверьте образ и виртуализацию.");
             }
-            Status.Text="За две минуты ТВ не подключилось. Проверьте окно эмулятора и сообщения об ошибках.";
+            Status.Text="За четыре минуты ТВ не подключилось. Проверьте окно эмулятора и сообщения об ошибках.";
         }
         catch(Exception ex){Status.Text=ex.Message;}
         finally
@@ -157,6 +169,15 @@ public partial class MainWindow : Window
                 SetForegroundWindow(window);
             }
             Status.Text="ТВ готово. Управление — стрелки и Enter или геймпад.";
+            if(avd=="MortyTV"&&sdk==AndroidRuntime.Root&&File.Exists(AndroidRuntime.Pending))
+            {
+                Status.Text="Настраиваем домашний экран…";
+                await SetHome(serial,true);
+                File.Delete(AndroidRuntime.Pending);
+                Status.Text="MortyTV готово.";
+                await EnsureVpn(serial);
+                return true;
+            }
             var home=await Shell(serial,"cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.HOME");
             if(home.EndsWith(MortyHome))
             {

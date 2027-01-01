@@ -29,6 +29,16 @@ public partial class MainWindow
         {
             Status.Text="Настройка домашнего экрана…";
             var serial=await FindDevice(avd);
+            await SetHome(serial,morty);
+            Status.Text=morty?"Домашний экран MortyTV включён.":"Домашний экран Google восстановлен.";
+            if(morty)await EnsureVpn(serial);
+        }
+        catch(Exception ex){Status.Text=ex.Message;}
+        finally{IsEnabled=true;}
+    }
+
+    static async Task SetHome(string serial,bool morty)
+    {
             var original=await Shell(serial,"cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.HOME");
             if(!original.EndsWith(GoogleHome) && !original.EndsWith(MortyHome))
                 throw new Exception("Этот образ использует другую оболочку. Настройки оставлены без изменений.");
@@ -46,10 +56,5 @@ public partial class MainWindow
                 await SelectHome(serial,original.EndsWith(MortyHome));
                 throw;
             }
-            Status.Text=morty?"Домашний экран MortyTV включён.":"Домашний экран Google восстановлен.";
-            if(morty)await EnsureVpn(serial);
-        }
-        catch(Exception ex){Status.Text=ex.Message;}
-        finally{IsEnabled=true;}
     }
 }

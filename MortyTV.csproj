@@ -11,7 +11,8 @@
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
     <Resource Include="morty.png" />
-    <Content Include="launcher/StealthSurf.apk" Condition="Exists('launcher/StealthSurf.apk')" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="installer/android-terms.txt" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="launcher/StealthSurf.apk" Condition="Exists('launcher/StealthSurf.apk') And '$(ReleaseSetup)'!='true'" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="launcher/MortyTV-Launcher.apk" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

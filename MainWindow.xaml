@@ -229,6 +229,23 @@
     </ScrollViewer>
    </DockPanel>
   </Grid>
+  <Grid Name="Welcome" Visibility="Collapsed" Background="#0D1017">
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Width="580" VerticalAlignment="Center" Margin="0,32">
+     <TextBlock FontWeight="Bold" FontSize="32">Morty<Run Foreground="#73F2CA">TV</Run></TextBlock>
+     <TextBlock Style="{StaticResource Title}">Первая настройка Android TV</TextBlock>
+     <TextBlock Style="{StaticResource Body}">Тестовая среда для разработки MortyTV. Загрузим с серверов Google эмулятор, образ Android TV 16 и инструменты Android. Создадим виртуальный телевизор с оболочкой MortyTV и установим StealthSurf VPN без подключения.</TextBlock>
+     <TextBlock Foreground="#73F2CA" Margin="0,15" TextWrapping="Wrap">Загрузка около 1,55 ГБ  •  Требуется 16 ГБ на диске и виртуализация</TextBlock>
+     <TextBox Name="SdkTerms" IsReadOnly="True" Height="128" Background="#171B26" BorderThickness="0" Foreground="#C0C7D8" TextWrapping="Wrap" Padding="12" FontSize="13" VerticalScrollBarVisibility="Auto"/>
+     <CheckBox Name="AcceptSdk" Foreground="White" Margin="0,18" Content="Принимаю условия лицензии Google Android SDK"/>
+     <TextBlock Name="SetupMessage" TextWrapping="Wrap" Foreground="#B6C2D6" Margin="0,0,0,16"/>
+     <StackPanel Orientation="Horizontal">
+      <Button Name="InstallRuntime" IsEnabled="{Binding IsChecked,ElementName=AcceptSdk}" Click="PrepareTv" Background="#73F2CA" Foreground="#08271F">Настроить и запустить ТВ</Button>
+      <Button Name="Later" Click="Postpone" Margin="12,0,0,0">Позже</Button>
+     </StackPanel>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
   <Grid Name="Splash" Background="#090C18" MouseDown="Skip">
    <Viewbox Margin="25"><Canvas Width="620" Height="480">
     <Ellipse Width="340" Height="340" Canvas.Left="140" Canvas.Top="20" Stroke="#70FFD0" StrokeThickness="5" StrokeDashArray="34 3 6 2" RenderTransformOrigin=".5,.5">
