@@ -52,7 +52,7 @@ public partial class MainWindow
     }
 
     void Setup(object sender,RoutedEventArgs e) => Configure(null);
-    void OpenApp(object sender,RoutedEventArgs e) => Configure(apps[int.Parse((string)((Button)sender).Tag)]);
+    void OpenTile(object sender,RoutedEventArgs e) => Configure(apps[int.Parse((string)((Button)sender).CommandParameter)]);
 
     async void Configure(TvApp? selected)
     {

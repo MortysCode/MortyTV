@@ -27,7 +27,8 @@ public partial class MainWindow : Window
 
     async void Start(object sender, RoutedEventArgs e)
     {
-        ShowSplash();
+        LoadPreferences();
+        if(prefs.Intro) ShowSplash(); else HideSplash();
         StartController();
         await RefreshDevices();
         if(Environment.GetCommandLineArgs().Contains("--tv") && Devices.Items.Contains("MortyTV"))
@@ -89,9 +90,10 @@ public partial class MainWindow : Window
             var names=(await Execute(emulator,"-list-avds")).Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
             if(names.Length==0) return;
             Devices.ItemsSource=names;
-            Devices.SelectedIndex=Array.FindIndex(names,n=>n.Contains("TV",StringComparison.OrdinalIgnoreCase)) is int i && i>=0 ? i : 0;
+            var preferred=Array.IndexOf(names,prefs.Device);
+            Devices.SelectedIndex=preferred>=0?preferred:Math.Max(0,Array.FindIndex(names,n=>n.Contains("TV",StringComparison.OrdinalIgnoreCase)));
             Launch.Content="Запустить ТВ";
-            Status.Text="Выберите Android TV. После загрузки перетащите APK сюда. Для переноса окна на телевизор нажмите Win + Shift + →.";
+            Status.Text="Устройство выбрано. Для установки APK перетащите файл в окно после запуска ТВ.";
         }
         catch(Exception ex){Status.Text=ex.Message;}
     }
